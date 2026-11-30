@@ -10,6 +10,7 @@ import {
 import { useGetV2SportsNewsQuery } from '@/hooks/use-sports';
 import { toFootballNewsFeedItem } from '@/components/news/sports-news-v2.adapter';
 import type { FootballNewsFeedItem } from '@/types/sports';
+import type { SportsNewsArticle } from '@/types/sports-v2';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -26,6 +27,29 @@ function isRecord(value: unknown): value is UnknownRecord {
       typeof value === 'object' &&
       !Array.isArray(value),
   );
+}
+
+function getNewsRows(value: unknown): SportsNewsArticle[] {
+  if (Array.isArray(value)) return value as SportsNewsArticle[];
+
+  if (!isRecord(value)) return [];
+
+  const candidates = [
+    value.items,
+    value.articles,
+    value.news,
+    value.results,
+    value.data,
+  ];
+
+  for (const candidate of candidates) {
+    if (Array.isArray(candidate)) return candidate as SportsNewsArticle[];
+
+    const nested = getNewsRows(candidate);
+    if (nested.length > 0) return nested;
+  }
+
+  return [];
 }
 
 function readString(value: unknown): string | undefined {
@@ -513,17 +537,25 @@ export default function LatestNewsPreviewSection() {
   );
 
   const news = useMemo(() => {
-    const latestNews = (newsQuery.data ?? [])
+    const latestNews = getNewsRows(newsQuery.data)
       .map(toFootballNewsFeedItem)
-      .sort((left, right) => getPublishedTime(right) - getPublishedTime(left));
+      .sort(
+        (left, right) =>
+          getPublishedTime(right) - getPublishedTime(left),
+      );
+
     const seenTitles = new Set<string>();
 
-    return latestNews.filter((item) => {
-      const key = getTitle(item).trim().toLowerCase();
-      if (!key || seenTitles.has(key)) return false;
-      seenTitles.add(key);
-      return true;
-    }).slice(0, PREVIEW_COUNT);
+    return latestNews
+      .filter((item) => {
+        const key = getTitle(item).trim().toLowerCase();
+
+        if (!key || seenTitles.has(key)) return false;
+
+        seenTitles.add(key);
+        return true;
+      })
+      .slice(0, PREVIEW_COUNT);
   }, [newsQuery.data]);
 
   return (
@@ -628,3 +660,4 @@ export default function LatestNewsPreviewSection() {
     </section>
   );
 }
+

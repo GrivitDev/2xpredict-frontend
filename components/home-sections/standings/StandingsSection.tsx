@@ -24,6 +24,39 @@ const DATA_OPTIONS = {
   refetchOnWindowFocus: false,
 } as const;
 
+function getStandingRows(value: unknown): SportsCalculatedStanding[] {
+  if (Array.isArray(value)) {
+    return value as SportsCalculatedStanding[];
+  }
+
+  if (!value || typeof value !== 'object') {
+    return [];
+  }
+
+  const record = value as Record<string, unknown>;
+
+  const candidates = [
+    record.standings,
+    record.rows,
+    record.items,
+    record.results,
+    record.data,
+  ];
+
+  for (const candidate of candidates) {
+    if (Array.isArray(candidate)) {
+      return candidate as SportsCalculatedStanding[];
+    }
+
+    const nested = getStandingRows(candidate);
+    if (nested.length > 0) {
+      return nested;
+    }
+  }
+
+  return [];
+}
+
 const initials = (value?: string) =>
   (value ?? '?').trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase() || '?';
 
@@ -131,7 +164,7 @@ export default function StandingsSection() {
     { path: { competitionId: selected }, query: { seasonId } },
     { ...DATA_OPTIONS, enabled: Boolean(selected && seasonId) },
   );
-  const standings = standingsQuery.data ?? [];
+  const standings = getStandingRows(standingsQuery.data);
   const standingTeamIds = useMemo(
     () => [...new Set(standings.map((row) => String(row.teamId ?? '').trim()).filter(Boolean))].sort(),
     [standings],
@@ -244,4 +277,5 @@ export default function StandingsSection() {
     </section>
   );
 }
+
 
