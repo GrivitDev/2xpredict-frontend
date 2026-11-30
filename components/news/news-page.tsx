@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -844,6 +845,38 @@ function getTitleKey(item: FootballNewsFeedItem): string {
   return normalizeItem(item).title.trim().toLowerCase();
 }
 
+
+function normalizeDuplicateText(value?: string): string {
+  return stripHtml(value)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLocaleLowerCase();
+}
+
+function removeDuplicateStories(
+  items: FootballNewsFeedItem[],
+): FootballNewsFeedItem[] {
+  const seenHeadlines = new Set<string>();
+  const seenDescriptions = new Set<string>();
+
+  return items.filter((item) => {
+    const normalized = normalizeItem(item);
+    const headline = normalizeDuplicateText(normalized.title);
+    const description = normalizeDuplicateText(normalized.description);
+
+    if (
+      (headline && seenHeadlines.has(headline)) ||
+      (description && seenDescriptions.has(description))
+    ) {
+      return false;
+    }
+
+    if (headline) seenHeadlines.add(headline);
+    if (description) seenDescriptions.add(description);
+
+    return true;
+  });
+}
 /* -------------------------------------------------------------------------- */
 /* Page Header                                                                */
 /* -------------------------------------------------------------------------- */
@@ -939,10 +972,29 @@ export default function NewsPage({
     },
   );
 
-  const streamItems = useMemo(
-    () => (newsQuery.data ?? []).map(toFootballNewsFeedItem),
-    [newsQuery.data],
-  );
+const streamItems = useMemo(() => {
+  const getNewsRows = (value: unknown): any[] => {
+    if (Array.isArray(value)) return value;
+
+    if (!value || typeof value !== 'object') return [];
+
+    const response = value as Record<string, unknown>;
+
+    for (const key of ['items', 'articles', 'news', 'results', 'data']) {
+      const rows = getNewsRows(response[key]);
+      if (rows.length) return rows;
+    }
+
+    return [];
+  };
+
+  const items = getNewsRows(newsQuery.data)
+    .filter((article) => article && typeof article === 'object')
+    .map(toFootballNewsFeedItem);
+
+  return removeDuplicateStories(items);
+}, [newsQuery.data]);
+
   const streamLoading = newsQuery.isLoading;
   const streamError = newsQuery.isError;
 
@@ -1259,4 +1311,5 @@ export default function NewsPage({
     </main>
   );
 }
+
 
