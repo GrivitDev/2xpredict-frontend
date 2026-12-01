@@ -61,6 +61,8 @@ const tabs: TabDefinition[] = [
   { id: 'preferences', label: 'Preferences', description: 'Email notification settings', hash: 'preferences', icon: FaSliders },
 ];
 
+const overviewTabs = tabs.filter((tab) => tab.id !== 'overview');
+
 function tabFromHash(hash: string): ProfileTab {
   const normalized = hash.replace(/^#/, '').toLowerCase();
   if (['account-billing', 'subscriptions', 'purchases'].includes(normalized)) return 'billing';
@@ -107,6 +109,7 @@ export default function ProfilePage() {
     [user?.fullName, user?.username, user?.email],
   );
   const currentPlan = subscription.data?.plan ?? 'free';
+  const firstName = displayName.split(' ')[0];
 
   useEffect(() => {
     if (loading) return;
@@ -205,7 +208,7 @@ export default function ProfilePage() {
             <div className="space-y-3">
               <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Account overview</p>
-                <h2 className="mt-1 text-base font-bold tracking-tight">Welcome back, {displayName.split(' ')[0]}</h2>
+                <h2 className="mt-1 text-base font-bold tracking-tight">Welcome back, {firstName}</h2>
                 <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">Your account information, subscription access, payment records, rewards and security controls are organised here.</p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                   <OverviewCard label="Membership" value={`${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)}`} detail="Current subscription plan" />
@@ -221,7 +224,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {tabs.filter((tab) => tab.id !== 'overview').map((tab) => {
+                  {overviewTabs.map((tab) => {
                     const Icon = tab.icon;
                     return (
                       <button key={tab.id} type="button" onClick={() => selectTab(tab.id)} className="group flex min-h-[66px] items-center gap-3 rounded-lg border border-border/70 bg-background px-3 py-2.5 text-left transition hover:border-primary/30 hover:bg-muted/50">

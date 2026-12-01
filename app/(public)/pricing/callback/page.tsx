@@ -360,7 +360,7 @@ export default function PaymentCallbackPage() {
                 View account billing
               </Link>
               <Link
-                href="/Contact"
+                href="/customer-care"
                 className="flex min-h-10 w-full items-center justify-center rounded-xl px-4 py-2 text-xs font-medium text-muted-foreground transition hover:text-foreground"
               >
                 If you were charged, contact support and include your payment reference.

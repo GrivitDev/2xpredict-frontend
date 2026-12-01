@@ -13,11 +13,12 @@ import { useAuth } from '@/providers/auth-provider';
 import { useGetWalletQuery } from '@/hooks/use-bet-lab-wallet';
 
 const UniversalSearch = dynamic(() => import('./UniversalSearch'), { ssr: false });
+const POINTS_FORMATTER = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
 
 function formatPoints(value: unknown) {
   const amount = Number(value);
   return Number.isFinite(amount)
-    ? new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 }).format(amount)
+    ? POINTS_FORMATTER.format(amount)
     : '—';
 }
 

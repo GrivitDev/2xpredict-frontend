@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
@@ -136,13 +135,11 @@ export default function GatewayModal({
         }
       }}
     >
-      <motion.div
+      <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="gateway-modal-title"
-        initial={{ opacity: 0, y: 10, scale: 0.99 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="relative flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden border bg-background shadow-2xl sm:h-auto sm:max-h-[min(88dvh,44rem)] sm:rounded-2xl sm:border"
+        className="gateway-modal-enter relative flex h-full min-h-0 w-full max-w-md flex-col overflow-hidden border bg-background shadow-2xl sm:h-auto sm:max-h-[min(88dvh,44rem)] sm:rounded-2xl sm:border"
       >
         <button
           type="button"
@@ -296,8 +293,7 @@ export default function GatewayModal({
             Cancel
           </button>
         </footer>
-      </motion.div>
+      </div>
     </div>
   );
 }
-

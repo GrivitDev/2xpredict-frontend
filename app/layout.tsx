@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
 
 import './globals.css';
 
@@ -7,45 +8,26 @@ import { AuthProvider } from '@/providers/auth-provider';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { SEO } from '@/config/seo';
 import { Toaster } from 'react-hot-toast';
-import { cn } from '@/lib/utils';
 import AnalyticsProvider from '@/components/analytics/AnalyticsProvider';
 import AppShell from '@/components/AppShell';
 
-
-
 export const metadata: Metadata = {
   metadataBase: new URL(SEO.url),
-
   title: {
     default: SEO.title,
     template: `%s | ${SEO.title}`,
   },
-
   description: SEO.description,
-
   keywords: SEO.keywords,
-
   alternates: {
     canonical: SEO.url,
   },
-
   applicationName: '2xpredict',
-
-  authors: [
-    {
-      name: '2xpredict',
-      url: SEO.url,
-    },
-  ],
-
+  authors: [{ name: '2xpredict', url: SEO.url }],
   creator: '2xpredict',
-
   publisher: '2xpredict',
-
   category: 'Sports',
-
   manifest: '/logo/site.webmanifest',
-
   icons: {
     icon: [
       {
@@ -58,13 +40,9 @@ export const metadata: Metadata = {
         sizes: '32x32',
         type: 'image/png',
       },
-      {
-        url: '/logo/favicon.ico',
-      },
+      { url: '/logo/favicon.ico' },
     ],
-
     shortcut: '/logo/favicon.ico',
-
     apple: [
       {
         url: '/logo/apple-touch-icon.png',
@@ -72,20 +50,13 @@ export const metadata: Metadata = {
       },
     ],
   },
-
   openGraph: {
     title: SEO.title,
-
     description: SEO.description,
-
     url: SEO.url,
-
     siteName: SEO.title,
-
     locale: 'en_US',
-
     type: 'website',
-
     images: [
       {
         url: SEO.image,
@@ -95,50 +66,32 @@ export const metadata: Metadata = {
       },
     ],
   },
-
   twitter: {
     card: 'summary_large_image',
-
     title: SEO.title,
-
     description: SEO.description,
-
     images: [SEO.image],
   },
-
   robots: {
     index: true,
-
     follow: true,
-
     nocache: false,
-
     googleBot: {
       index: true,
-
       follow: true,
-
       'max-image-preview': 'large',
-
       'max-snippet': -1,
-
       'max-video-preview': -1,
     },
   },
-
   appleWebApp: {
     capable: true,
-
     title: '2xpredict',
-
     statusBarStyle: 'black-translucent',
   },
-
   formatDetection: {
     telephone: false,
-
     email: false,
-
     address: false,
   },
 };
@@ -147,42 +100,31 @@ export const viewport: Viewport = {
   themeColor: '#754356',
 };
 
-
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-scroll-behavior="smooth"
-    >
-        <body
-          className={cn(
-            'min-h-screen overflow-x-clip bg-background text-foreground transition-colors duration-300'
-          )}
-        >
-
-              <QueryProvider>
-                <AuthProvider>
-                  <ThemeProvider>
-                      <AnalyticsProvider>
-                        <AppShell>{children}</AppShell>
-                      </AnalyticsProvider>
-                      <Toaster
-                        position="top-right"
-                        toastOptions={{
-                          duration: 4000,
-                          className:
-                            'border border-border bg-card text-foreground',
-                        }}
-                      />
-                  </ThemeProvider>
-                </AuthProvider>
-              </QueryProvider>
-        </body>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+      <body className="min-h-screen overflow-x-clip bg-background text-foreground transition-colors duration-300">
+        <QueryProvider>
+          <AuthProvider>
+            <ThemeProvider>
+              <AnalyticsProvider>
+                <AppShell>{children}</AppShell>
+              </AnalyticsProvider>
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  duration: 4000,
+                  className: 'border border-border bg-card text-foreground',
+                }}
+              />
+            </ThemeProvider>
+          </AuthProvider>
+        </QueryProvider>
+      </body>
     </html>
   );
 }

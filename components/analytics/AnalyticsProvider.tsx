@@ -3,7 +3,10 @@
 import {
   useEffect,
   useRef,
+  useState,
 } from 'react';
+
+import dynamic from 'next/dynamic';
 
 import {
   usePathname,
@@ -17,7 +20,12 @@ import {
   setAnalyticsClient,
 } from '@/hooks/use-analytics';
 
-import AnalyticsInteractionTracker from './AnalyticsInteractionTracker';
+// Interaction tracking is non-critical to the first render. Keep it in a
+// separate client chunk and mount it after the browser has idle time.
+const AnalyticsInteractionTracker = dynamic(
+  () => import('./AnalyticsInteractionTracker'),
+  { ssr: false },
+);
 
 interface AnalyticsProviderProps {
   children: React.ReactNode;
@@ -28,6 +36,9 @@ export default function AnalyticsProvider({
 }: AnalyticsProviderProps) {
   const pathname =
     usePathname();
+
+  const [interactionTrackingReady, setInteractionTrackingReady] =
+    useState(false);
 
   const clientRef =
     useRef<AnalyticsClient | null>(
@@ -248,10 +259,45 @@ export default function AnalyticsProvider({
     };
   }, []);
 
+  // Defer document-wide interaction listeners until after the initial page
+  // has had an opportunity to hydrate and paint.
+  useEffect(() => {
+    let timeoutId: number | undefined;
+    let idleId: number | undefined;
+
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (
+        callback: IdleRequestCallback,
+        options?: IdleRequestOptions,
+      ) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+
+    if (idleWindow.requestIdleCallback) {
+      idleId = idleWindow.requestIdleCallback(
+        () => setInteractionTrackingReady(true),
+        { timeout: 2500 },
+      );
+    } else {
+      timeoutId = window.setTimeout(
+        () => setInteractionTrackingReady(true),
+        1200,
+      );
+    }
+
+    return () => {
+      if (idleId !== undefined) {
+        idleWindow.cancelIdleCallback?.(idleId);
+      }
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, []);
+
   return (
     <>
-      <AnalyticsInteractionTracker />
-
+      {interactionTrackingReady ? <AnalyticsInteractionTracker /> : null}
       {children}
     </>
   );

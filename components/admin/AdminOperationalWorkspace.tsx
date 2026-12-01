@@ -209,7 +209,7 @@ export default function AdminOperationalWorkspace({ module }: { module: ModuleKe
   const [responseDetailsOpen, setResponseDetailsOpen] = useState(false);
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: ['admin-ops', module, tab, filters.limit, filters.status, filters.level, filters.eventId, filters.competitionId, filters.teamId, filters.seasonId, filters.collection, filters.from, filters.to],
+    queryKey: ['admin-ops', module, tab, filters.limit, filters.status, filters.level, filters.eventId, filters.competitionId, filters.teamId, filters.seasonId, filters.collection, filters.from, filters.to, manual.collection],
     queryFn: () => fetchWorkspace(module, tab, { ...filters, collection: manual.collection || filters.collection }),
     enabled: !(module === 'predictions' && ['build-slip', 'edit-slip'].includes(tab)),
     refetchInterval: ['overview', 'monitor'].includes(tab) ? 30_000 : false,

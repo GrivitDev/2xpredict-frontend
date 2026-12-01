@@ -1,8 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 
-import GatewayModal from './GatewayModal';
+const GatewayModal = dynamic(() => import('./GatewayModal'), {
+  ssr: false,
+  loading: () => null,
+});
 import PricingCard from './PricingCard';
 
 import { getPlanConfig } from '@/lib/plan-config';
@@ -263,4 +267,3 @@ export default function PricingSection() {
     </section>
   );
 }
-

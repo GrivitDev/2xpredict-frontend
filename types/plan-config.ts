@@ -27,7 +27,7 @@ export interface PlanConfig extends IdRecord {
   planLabels: PlanLabels;
 }
 
-/** Only fields whitelisted by PlanConfigService.update are accepted. */
+/** Fields accepted by PlanConfigService.update. Paid subscription duration is fixed at 30 days by the backend. */
 export type PlanConfigUpdate = Partial<Pick<
   PlanConfig,
   | 'regularPrice'
@@ -40,5 +40,5 @@ export type PlanConfigUpdate = Partial<Pick<
   bankDetails?: Partial<BankDetails>;
   bankDetailsUSD?: Partial<BankDetails>;
   planLabels?: Partial<PlanLabels>;
-  subscriptionDurationDays?: 30;
 };
+

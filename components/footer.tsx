@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -185,7 +186,7 @@ const secondaryButtonClass = `
   focus-visible:ring-offset-background
 `;
 
-export default function Footer() {
+function Footer() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
 
@@ -749,3 +750,5 @@ export default function Footer() {
     </footer>
   );
 }
+
+export default memo(Footer);

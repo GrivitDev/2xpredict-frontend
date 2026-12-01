@@ -4,7 +4,7 @@ import axios, {
   type AxiosRequestConfig,
   type Method,
 } from 'axios';
-import Cookies from 'js-cookie';
+import { getStoredAuthToken } from '@/lib/auth-session';
 
 const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -23,12 +23,16 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = Cookies.get('token') || window.localStorage.getItem('token');
+    const headers = AxiosHeaders.from(config.headers);
 
-    if (token) {
-      config.headers = config.headers ?? AxiosHeaders.from({});
-      config.headers.Authorization = `Bearer ${token}`;
+    // Per-request credentials (for example, an explicitly supplied token)
+    // take precedence over the browser's default session token.
+    if (!headers.has('Authorization')) {
+      const token = getStoredAuthToken();
+      if (token) headers.set('Authorization', `Bearer ${token}`);
     }
+
+    config.headers = headers;
   }
 
   return config;
@@ -160,9 +164,6 @@ export const API_BASE_URL = (configuredApiUrl || 'http://localhost:5000')
   .replace(/\/api\/?$/, '')
   .replace(/\/+$/, '');
 
-export const getCurrentAuthToken = (): string | null => {
-  if (typeof window === 'undefined') return null;
-  return Cookies.get('token') || window.localStorage.getItem('token');
-};
+export const getCurrentAuthToken = getStoredAuthToken;
 
 export default api;

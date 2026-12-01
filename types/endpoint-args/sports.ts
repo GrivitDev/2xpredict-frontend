@@ -540,6 +540,17 @@ export interface GetV2TeamProjectionQuery {
   competitionId: string;
   seasonId: string;
 }
+
+/** Optional venue filter supported by the backend scoring/statistics readers. */
+export type GetV2TeamProjectionScope = 'HOME' | 'AWAY';
+
+export interface GetV2TeamScoringQuery extends GetV2TeamProjectionQuery {
+  scope?: GetV2TeamProjectionScope;
+}
+
+export interface GetV2TeamStatisticsQuery extends GetV2TeamProjectionQuery {
+  scope?: GetV2TeamProjectionScope;
+}
 export interface GetV2HeadToHeadQuery {
   teamAId: string;
   teamBId: string;
@@ -585,11 +596,11 @@ export interface GetV2TeamHomeAwayArgs {
 }
 export interface GetV2TeamScoringArgs {
   path: { teamId: string };
-  query: GetV2TeamProjectionQuery;
+  query: GetV2TeamScoringQuery;
 }
 export interface GetV2TeamStatisticsArgs {
   path: { teamId: string };
-  query: GetV2TeamProjectionQuery;
+  query: GetV2TeamStatisticsQuery;
 }
 export interface GetV2HeadToHeadArgs { query: GetV2HeadToHeadQuery }
 export interface GetV2PlayerEventTotalsArgs {

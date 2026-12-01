@@ -7,15 +7,19 @@ interface NavbarContextType {
   setVisible: (value: boolean) => void;
 }
 
-const NavbarContext = createContext<NavbarContextType>({
+const setNavbarVisible = (_value: boolean) => undefined;
+
+const NAVBAR_CONTEXT_VALUE: NavbarContextType = {
   visible: true,
-  setVisible: () => undefined,
-});
+  setVisible: setNavbarVisible,
+};
+
+const NavbarContext = createContext<NavbarContextType>(NAVBAR_CONTEXT_VALUE);
 
 /** Kept for compatibility with existing imports. The navbar no longer hides on scroll. */
 export function NavbarProvider({ children }: { children: React.ReactNode }) {
   return (
-    <NavbarContext.Provider value={{ visible: true, setVisible: () => undefined }}>
+    <NavbarContext.Provider value={NAVBAR_CONTEXT_VALUE}>
       {children}
     </NavbarContext.Provider>
   );

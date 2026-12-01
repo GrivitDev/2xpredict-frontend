@@ -663,6 +663,10 @@ export default function PredictionsHub() {
     return code.toUpperCase() === 'MATCH_RESULT' || /match result|full time result|match winner/.test(name);
   }) ?? marketCatalog[0];
   const activeMarketCode = marketCodeOf(selectedMarket ?? {}).toUpperCase() || selectedMarketCode;
+  const selectedEngineMarketKeys = useMemo(
+    () => predictionMarketKeysForCatalogCode(activeMarketCode, marketCatalog),
+    [activeMarketCode, marketCatalog],
+  );
   const currentMarketName = selectedMarket
     ? marketNameOf(selectedMarket)
     : activeMarketCode === 'MATCH_RESULT'
@@ -1226,7 +1230,6 @@ export default function PredictionsHub() {
                 {visibleRows.map((fixture, index) => {
                   const eventId = eventIdOf(fixture);
                   const allFixtureSelections = selectionRows(fixture, mode);
-                  const selectedEngineMarketKeys = predictionMarketKeysForCatalogCode(activeMarketCode, marketCatalog);
                   const selections = allFixtureSelections.filter((selection) =>
                     selectedEngineMarketKeys.includes(marketKeyOf(selection)),
                   );

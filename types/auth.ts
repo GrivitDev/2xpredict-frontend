@@ -1,7 +1,10 @@
+export type UserRole = 'user' | 'admin';
+export type UserStatus = 'pending' | 'active' | 'suspended' | 'deleted';
+
 export interface User {
   userId: string;
   email: string;
-  role: string;
+  role: UserRole;
   sessionId: string;
   country: string;
   countryCode: string;
@@ -9,7 +12,12 @@ export interface User {
   username?: string;
   fullName?: string;
   isVerified?: boolean;
-  status?: string;
+  status?: UserStatus;
+}
+
+export interface LogoutOptions {
+  /** Set false only after another backend action has already revoked the session. */
+  revokeServerSession?: boolean;
 }
 
 export interface AuthContextType {
@@ -17,24 +25,24 @@ export interface AuthContextType {
   token: string | null;
   loading: boolean;
   login: (token: string, responseUser?: Partial<AuthUser>) => void;
-  logout: () => void;
+  logout: (options?: LogoutOptions) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
-/** JWT and persisted account representations used by providers and account panels. */
+/** JWT claims and the authenticated identity returned by GET /auth/me. */
 export interface AuthUser {
   _id?: string;
   id?: string;
   sub?: string;
   userId?: string;
   email?: string;
-  role?: string;
+  role?: UserRole;
   username?: string;
   fullName?: string;
   isVerified?: boolean;
   emailVerified?: boolean;
   isEmailVerified?: boolean;
-  status?: string;
+  status?: UserStatus;
   sessionId?: string;
   country?: string;
   countryCode?: string;

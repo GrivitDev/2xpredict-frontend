@@ -26,6 +26,7 @@ interface AccountBillingPanelProps {
 }
 
 const paidPlans = new Set(['regular', 'vip', 'premium']);
+const EMPTY_PAYMENTS: Payment[] = [];
 
 function money(amount: number, currency: Payment['currency']): string {
   return new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'en-NG', {
@@ -100,7 +101,7 @@ export default function AccountBillingPanel({ enabled }: AccountBillingPanelProp
 
   const subscriptionQuery = useGetStatusQuery({ enabled });
   const paymentsQuery = useGetMyPaymentsQuery({ enabled, refetchInterval: enabled ? 30_000 : false });
-  const payments = useMemo(() => paymentsQuery.data ?? [], [paymentsQuery.data]);
+  const payments = paymentsQuery.data ?? EMPTY_PAYMENTS;
   const activePaystackPayment = useMemo(
     () => payments.find((payment) => payment.gateway === 'paystack' && payment.status === 'pending') ?? null,
     [payments],
@@ -108,8 +109,8 @@ export default function AccountBillingPanel({ enabled }: AccountBillingPanelProp
   const initializationQuery = usePaymentInitializationQuery(
     { path: { reference: activePaystackPayment?.reference ?? '' } },
     {
-      enabled: Boolean(activePaystackPayment?.reference),
-      refetchInterval: activePaystackPayment ? 15_000 : false,
+      enabled: enabled && Boolean(activePaystackPayment?.reference),
+      refetchInterval: enabled && activePaystackPayment ? 15_000 : false,
     },
   );
   const verifyPayment = useVerifyPaymentMutation();
@@ -122,7 +123,10 @@ export default function AccountBillingPanel({ enabled }: AccountBillingPanelProp
     () => (Number.isFinite(expiryTime) ? Math.max(0, Math.ceil((expiryTime - now) / 86_400_000)) : null),
     [expiryTime, now],
   );
-  const activePayment = payments.find(isActivePayment) ?? null;
+  const activePayment = useMemo(
+    () => payments.find(isActivePayment) ?? null,
+    [payments],
+  );
   const authorizationUrl = initializationQuery.data
     ? initializationQuery.data.authorizationUrl
     : activePaystackPayment?.gatewayAuthorizationUrl ?? null;
@@ -133,9 +137,18 @@ export default function AccountBillingPanel({ enabled }: AccountBillingPanelProp
     isSafePaystackUrl(authorizationUrl),
   );
 
-  const approvedCount = payments.filter((payment) => payment.status === 'approved').length;
-  const pendingCount = payments.filter((payment) => payment.status === 'pending' || payment.status === 'processing').length;
-  const rejectedCount = payments.filter((payment) => payment.status === 'rejected').length;
+  const { approvedCount, pendingCount, rejectedCount } = useMemo(
+    () => payments.reduce(
+      (counts, payment) => {
+        if (payment.status === 'approved') counts.approvedCount += 1;
+        else if (payment.status === 'pending' || payment.status === 'processing') counts.pendingCount += 1;
+        else if (payment.status === 'rejected') counts.rejectedCount += 1;
+        return counts;
+      },
+      { approvedCount: 0, pendingCount: 0, rejectedCount: 0 },
+    ),
+    [payments],
+  );
 
   const handleVerify = async (payment: Payment) => {
     try {
@@ -152,7 +165,7 @@ export default function AccountBillingPanel({ enabled }: AccountBillingPanelProp
   };
 
   return (
-    <section id="account-billing" className="mt-5 space-y-3 scroll-mt-24" px-12 aria-labelledby="account-billing-title">
+    <section id="account-billing" className="mt-5 space-y-3 scroll-mt-24 px-12" aria-labelledby="account-billing-title">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-accent">Account</p>

@@ -58,6 +58,8 @@ type LiveStat = {
 // DISPLAY HELPERS
 // ============================================================
 
+const numberFormatter = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
+
 function formatCount(value: number | null | undefined): string {
   if (
     value === null ||
@@ -67,9 +69,7 @@ function formatCount(value: number | null | undefined): string {
     return '—';
   }
 
-  return new Intl.NumberFormat('en-NG', {
-    maximumFractionDigits: 0,
-  }).format(value);
+  return numberFormatter.format(value);
 }
 
 // ============================================================
@@ -119,6 +119,35 @@ const aboutFeatures: Feature[] = [
   },
 ];
 
+
+const socialLinks = [
+  {
+    name: 'Telegram',
+    href: process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL || 'https://t.me/2xpredict',
+    icon: FaTelegram,
+  },
+  {
+    name: 'WhatsApp',
+    href: process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL || 'https://whatsapp.com/channel/xxxxxxxx',
+    icon: FaWhatsapp,
+  },
+  {
+    name: 'Facebook',
+    href: process.env.NEXT_PUBLIC_FACEBOOK || 'https://facebook.com/2xpredict',
+    icon: FaFacebookF,
+  },
+  {
+    name: 'X',
+    href: process.env.NEXT_PUBLIC_TWITTER || 'https://x.com/2xpredict',
+    icon: FaXTwitter,
+  },
+  {
+    name: 'Instagram',
+    href: process.env.NEXT_PUBLIC_INSTAGRAM || 'https://instagram.com/2xpredict',
+    icon: FaInstagram,
+  },
+];
+
 function getUpgradeAction(user: unknown): { label: string; href: string } | null {
   if (!user || typeof user !== 'object') return null;
 
@@ -157,40 +186,12 @@ export default function HomePage() {
     queryFn: () => analyticsService.getPublicStats(),
     staleTime: 60_000,
     refetchInterval: 60_000,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
   });
 
   const publicStats = publicStatsQuery.data;
 
-  const socialLinks = [
-    {
-      name: 'Telegram',
-      href: process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL || 'https://t.me/2xpredict',
-      icon: FaTelegram,
-    },
-    {
-      name: 'WhatsApp',
-      href:
-        process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL ||
-        'https://whatsapp.com/channel/xxxxxxxx',
-      icon: FaWhatsapp,
-    },
-    {
-      name: 'Facebook',
-      href: process.env.NEXT_PUBLIC_FACEBOOK || 'https://facebook.com/2xpredict',
-      icon: FaFacebookF,
-    },
-    {
-      name: 'X',
-      href: process.env.NEXT_PUBLIC_TWITTER || 'https://x.com/2xpredict',
-      icon: FaXTwitter,
-    },
-    {
-      name: 'Instagram',
-      href: process.env.NEXT_PUBLIC_INSTAGRAM || 'https://instagram.com/2xpredict',
-      icon: FaInstagram,
-    },
-  ];
+
 
   // Keep the original four-card layout and display all eight public counts.
   const liveStats: LiveStat[] = [

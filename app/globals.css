@@ -370,7 +370,9 @@
 
   html {
     scroll-behavior: smooth;
-    text-rendering: optimizeLegibility;
+    text-rendering: auto;
+    font-kerning: normal;
+    font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
@@ -585,6 +587,22 @@
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Lightweight payment dialog entrance; avoids shipping an animation runtime. */
+@keyframes gateway-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.gateway-modal-enter {
+  animation: gateway-modal-enter 180ms ease-out both;
 }
 
 /* =============================================================================

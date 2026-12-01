@@ -1,5 +1,5 @@
 /* Generated from backend controller: auth/auth.controller.ts. */
-import { apiRequest } from '../lib/axios';
+import { apiRequest, type ApiAxiosConfig } from '../lib/axios';
 import type {
   ChangePasswordArgs,
   LoginArgs,
@@ -10,7 +10,8 @@ import type {
   VerifyCurrentEmailForChangeArgs,
   VerifyNewEmailForChangeArgs,
 } from '../types/endpoint-args/auth';
-import Cookies from 'js-cookie';
+import { clearStoredAuthSession, getStoredAuthToken } from '../lib/auth-session';
+import type { AuthUser, UserRole, UserStatus } from '../types/auth';
 import { otpService } from './otp.service';
 
 export interface GoogleAuthPayload {
@@ -27,12 +28,27 @@ export interface AuthSessionResponse {
     fullName: string;
     username: string;
     email: string;
-    role: string;
+    role: UserRole;
     country: string;
     countryCode: string;
     currency: 'NGN' | 'USD';
     isVerified: boolean;
   };
+}
+
+/** Exact identity payload returned by backend GET /auth/me (JwtStrategy). */
+export interface AuthIdentityResponse extends AuthUser {
+  _id: string;
+  fullName: string;
+  username: string;
+  email: string;
+  role: UserRole;
+  country: string;
+  countryCode: string;
+  currency: 'NGN' | 'USD';
+  isVerified: boolean;
+  status: Extract<UserStatus, 'pending' | 'active'>;
+  sessionId: string;
 }
 
 export const authService = {
@@ -57,10 +73,11 @@ export const authService = {
       body: args.body,
     });
   },
-  getCurrentUser: <TResponse = any>() => {
+  getCurrentUser: <TResponse = AuthIdentityResponse>(config?: ApiAxiosConfig) => {
     return apiRequest<TResponse>({
       method: 'GET',
       path: '/auth/me',
+      config,
     });
   },
   requestPasswordReset: <TResponse = any>(args: RequestPasswordResetArgs) => {
@@ -138,9 +155,21 @@ export async function changePassword(payload: Record<string, unknown>) {
   return authService.changePassword<any>({ body: payload as never });
 }
 
-export function logoutUser() {
-  if (typeof window === 'undefined') return;
-  Cookies.remove('token');
-  window.localStorage.removeItem('token');
-  window.localStorage.removeItem('user');
+export async function logoutUser() {
+  const token = getStoredAuthToken();
+
+  try {
+    if (token) {
+      await apiRequest<{ message: string }>({
+        method: 'PATCH',
+        path: '/sessions/current/logout',
+        config: {
+          timeout: 5_000,
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      });
+    }
+  } finally {
+    clearStoredAuthSession();
+  }
 }

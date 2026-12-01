@@ -4,14 +4,17 @@ import { FaCoins, FaRotate, FaTicket } from 'react-icons/fa6';
 import { useGetLedgerQuery, useGetWalletQuery } from '@/hooks/use-bet-lab-wallet';
 import type { BetLabLedgerPage, BetLabWallet } from '@/types/bet-lab';
 
+const pointsFormatter = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 2 });
+const dateFormatter = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
+
 function points(value: number | undefined): string {
-  return Number(value ?? 0).toLocaleString('en-NG', { maximumFractionDigits: 2 });
+  return pointsFormatter.format(Number(value ?? 0));
 }
 
 function dateLabel(value?: string | null): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
 }
 
 export default function AccountBetLabWallet() {

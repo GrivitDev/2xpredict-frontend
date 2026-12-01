@@ -102,7 +102,7 @@ export default function AccountSecurity() {
   async function signOutCurrentDevice() {
     try {
       await logoutCurrent.mutateAsync();
-      await logout();
+      await logout({ revokeServerSession: false });
     } catch (error) {
       toast.error(messageOf(error, 'Unable to sign out this device.'));
     }
@@ -111,7 +111,7 @@ export default function AccountSecurity() {
   async function signOutAllDevices() {
     try {
       await logoutAll.mutateAsync();
-      await logout();
+      await logout({ revokeServerSession: false });
     } catch (error) {
       toast.error(messageOf(error, 'Unable to sign out all devices.'));
     }
@@ -122,7 +122,7 @@ export default function AccountSecurity() {
     if (!confirmed) return;
     try {
       await deleteAccount.mutateAsync();
-      await logout();
+      await logout({ revokeServerSession: false });
     } catch (error) {
       toast.error(messageOf(error, 'Unable to delete your account.'));
     }

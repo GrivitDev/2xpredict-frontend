@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ApiMutationHookOptions, ApiQueryHookOptions } from '../types/common';
 import { authService } from '../services/auth.service';
 import type { ChangePasswordArgs, LoginArgs, RegisterArgs, RequestEmailChangeArgs, RequestPasswordResetArgs, ResetPasswordArgs, VerifyCurrentEmailForChangeArgs, VerifyNewEmailForChangeArgs } from '../types/endpoint-args/auth';
+import type { AuthIdentityResponse, AuthSessionResponse } from '../services/auth.service';
 
 export function useRegisterMutation<TData = any>(options?: ApiMutationHookOptions<TData, RegisterArgs>) {
   return useMutation<TData, Error, RegisterArgs>({
@@ -12,14 +13,14 @@ export function useRegisterMutation<TData = any>(options?: ApiMutationHookOption
   });
 }
 
-export function useLoginMutation<TData = any>(options?: ApiMutationHookOptions<TData, LoginArgs>) {
+export function useLoginMutation<TData = AuthSessionResponse>(options?: ApiMutationHookOptions<TData, LoginArgs>) {
   return useMutation<TData, Error, LoginArgs>({
     mutationFn: (args: LoginArgs) => authService.login<TData>(args),
     ...options,
   });
 }
 
-export function useGetCurrentUserQuery<TData = any>(options?: ApiQueryHookOptions<TData>) {
+export function useGetCurrentUserQuery<TData = AuthIdentityResponse>(options?: ApiQueryHookOptions<TData>) {
   return useQuery<TData>({
     queryKey: ['auth', 'getCurrentUser'],
     queryFn: () => authService.getCurrentUser<TData>(),

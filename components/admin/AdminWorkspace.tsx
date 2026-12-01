@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 
 const GROUPS = [
   { label: 'Core', links: [
@@ -76,19 +76,25 @@ export const adminTextarea = 'min-h-16 w-full min-w-0 rounded-md border border-b
 export const adminPanel = 'min-w-0 overflow-hidden rounded-lg border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.025)]';
 export const adminPanelHeading = 'flex min-h-8 items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1.5';
 
-export function AdminMetric({ label, value, foot, tone = 'default' }: { label: string; value: ReactNode; foot?: string; tone?: 'default' | 'good' | 'warn' | 'bad' }) {
+function AdminMetricComponent({ label, value, foot, tone = 'default' }: { label: string; value: ReactNode; foot?: string; tone?: 'default' | 'good' | 'warn' | 'bad' }) {
   const toneClass = tone === 'good' ? 'border-emerald-500/20 bg-emerald-500/[0.035]' : tone === 'warn' ? 'border-amber-500/25 bg-amber-500/[0.035]' : tone === 'bad' ? 'border-destructive/25 bg-destructive/[0.035]' : 'border-border/80 bg-card';
   return <div className={`min-w-0 rounded-lg border px-2.5 py-2 ${toneClass}`}><div className="truncate text-[9px] font-semibold uppercase tracking-[0.09em] text-muted-foreground sm:text-[10px]">{label}</div><div className="mt-1 truncate text-base font-semibold leading-tight tracking-tight tabular-nums sm:text-lg" title={typeof value === 'string' || typeof value === 'number' ? String(value) : undefined}>{value ?? '—'}</div>{foot && <div className="mt-0.5 truncate text-[9px] text-muted-foreground">{foot}</div>}</div>;
 }
 
-export function AdminMetrics({ items, columns = 4 }: { items: Array<{ label: string; value: ReactNode; foot?: string; tone?: 'default' | 'good' | 'warn' | 'bad' }>; columns?: 2 | 3 | 4 | 5 | 6 }) {
+export const AdminMetric = memo(AdminMetricComponent);
+
+function AdminMetricsComponent({ items, columns = 4 }: { items: Array<{ label: string; value: ReactNode; foot?: string; tone?: 'default' | 'good' | 'warn' | 'bad' }>; columns?: 2 | 3 | 4 | 5 | 6 }) {
   const grid = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4', 5: 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-5', 6: 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-6' }[columns];
   return <section className={`grid ${grid} gap-1.5`}>{items.map((item) => <AdminMetric key={item.label} {...item} />)}</section>;
 }
 
-export function AdminPanel({ title, meta, actions, children, className = '' }: { title: string; meta?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+export const AdminMetrics = memo(AdminMetricsComponent);
+
+function AdminPanelComponent({ title, meta, actions, children, className = '' }: { title: string; meta?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={`${adminPanel} ${className}`}><div className={adminPanelHeading}><div className="flex min-w-0 items-center gap-2"><h2 className="truncate text-[11px] font-semibold sm:text-xs">{title}</h2>{meta && <span className="text-[9px] text-muted-foreground">{meta}</span>}</div>{actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}</div>{children}</section>;
 }
+
+export const AdminPanel = memo(AdminPanelComponent);
 
 export function AdminTabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (tab: T) => void; tabs: Array<{ value: T; label: string; count?: ReactNode }> }) {
   return <div role="tablist" className="flex gap-1 overflow-x-auto rounded-lg border border-border/80 bg-muted/30 p-1">{tabs.map((tab) => <button type="button" role="tab" aria-selected={value === tab.value} key={tab.value} onClick={() => onChange(tab.value)} className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10px] font-semibold transition-colors sm:text-[11px] ${value === tab.value ? 'bg-background text-foreground shadow-sm ring-1 ring-border/70' : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'}`}>{tab.label}{tab.count !== undefined && <span className="rounded bg-muted px-1.5 py-0.5 text-[9px] tabular-nums">{tab.count}</span>}</button>)}</div>;
@@ -128,9 +134,11 @@ export function displayValue(value: unknown): string {
   return String(value);
 }
 
-export function AdminTable<T extends Record<string, unknown> = Record<string, unknown>>({ rows, columns, empty = 'No records available.', limit = 50, rowKey }: { rows: T[]; columns: Array<AdminColumn<T>>; empty?: string; limit?: number; rowKey?: (row: T, index: number) => string }) {
+function AdminTableComponent<T extends Record<string, unknown> = Record<string, unknown>>({ rows, columns, empty = 'No records available.', limit = 50, rowKey }: { rows: T[]; columns: Array<AdminColumn<T>>; empty?: string; limit?: number; rowKey?: (row: T, index: number) => string }) {
   return rows.length ? <div className="max-w-full overflow-x-auto"><table className="w-full min-w-[520px] border-collapse text-left text-[10px] sm:text-[11px]"><thead className="sticky top-0 z-[1] bg-muted/70 text-[9px] uppercase tracking-[0.06em] text-muted-foreground"><tr>{columns.map((column) => <th key={column.key} className={`whitespace-nowrap px-2.5 py-2 font-semibold ${column.className ?? ''}`}>{column.label ?? column.key.replaceAll('.', ' ')}</th>)}</tr></thead><tbody className="divide-y divide-border/60">{rows.slice(0, limit).map((row, index) => <tr key={rowKey?.(row, index) ?? String(row._id ?? row.id ?? index)} className="transition-colors hover:bg-muted/20">{columns.map((column) => { const value = column.render ? column.render(row) : displayValue(getField(row, column.key)); return <td key={column.key} title={typeof value === 'string' ? value : undefined} className={`max-w-[260px] px-2.5 py-1.5 align-top ${column.className ?? ''}`}><div className="line-clamp-2 break-words">{value as ReactNode}</div></td>; })}</tr>)}</tbody></table>{rows.length > limit && <p className="border-t border-border/60 px-2.5 py-1.5 text-[9px] text-muted-foreground">Showing {limit.toLocaleString()} of {rows.length.toLocaleString()} loaded records.</p>}</div> : <div className="px-3 py-5 text-center text-[11px] text-muted-foreground">{empty}</div>;
 }
+
+export const AdminTable = memo(AdminTableComponent) as typeof AdminTableComponent;
 
 export function AdminNotice({ kind = 'info', children, action }: { kind?: 'info' | 'error' | 'success' | 'warning'; children: ReactNode; action?: ReactNode }) {
   const styles = { info: 'border-border bg-muted/25 text-muted-foreground', error: 'border-destructive/30 bg-destructive/5 text-destructive', success: 'border-emerald-600/25 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300', warning: 'border-amber-500/30 bg-amber-500/5 text-amber-800 dark:text-amber-200' };

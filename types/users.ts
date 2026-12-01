@@ -1,8 +1,8 @@
-import type { AuthUser } from '@/types/auth';
+import type { AuthUser, UserRole, UserStatus } from '@/types/auth';
+export type { UserRole, UserStatus } from '@/types/auth';
 import type { IdRecord, UsersPage } from '@/types/common';
 import type { UserSession } from '@/types/sessions';
 
-export type UserStatus = 'pending' | 'active' | 'suspended' | 'deleted';
 export type AdminRoleFilter = 'all' | 'user' | 'admin';
 export type AdminStatusFilter = 'all' | UserStatus;
 
@@ -15,6 +15,7 @@ export type UserProfile = Omit<AuthUser, '_id'> & IdRecord & {
   countryCode?: string;
   currency?: 'NGN' | 'USD';
   isVerified: boolean;
+  role: UserRole;
   status: UserStatus;
 };
 
@@ -28,7 +29,7 @@ export interface AdminUser extends IdRecord {
   fullName: string;
   email: string;
   username?: string;
-  role: 'user' | 'admin';
+  role: UserRole;
   status: UserStatus;
   isVerified: boolean;
   lastLoginAt?: string;
